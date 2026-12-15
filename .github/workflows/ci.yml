@@ -1,4 +1,4 @@
-name: Native tests
+name: Native and Python tests
 on: [push, pull_request]
 permissions:
   contents: read
@@ -17,3 +17,17 @@ jobs:
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }}
       - run: ctest --preset ${{ matrix.preset }}
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[test]"
+      - run: python -m pytest -q tests/python
+      - run: python examples/mlp_inference.py
+      - run: python examples/cnn_inference.py

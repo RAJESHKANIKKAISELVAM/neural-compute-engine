@@ -1,0 +1,20 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.13.6"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "neural-compute-engine"
+version = "0.1.0"
+description = "CPU tensor operators and inference graphs backed by C++17"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+readme = "README.md"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.scikit-build]
+wheel.packages = ["python/neural_compute_engine"]
+cmake.version = ">=3.24"
+cmake.define.BUILD_TESTING = "OFF"
+cmake.define.NCE_BUILD_PYTHON = "ON"

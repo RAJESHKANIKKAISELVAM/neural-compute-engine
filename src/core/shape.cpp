@@ -3,10 +3,13 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 namespace nce {
 
-Shape::Shape(std::initializer_list<std::size_t> dimensions) : dimensions_(dimensions) {
+Shape::Shape(std::initializer_list<std::size_t> dimensions) : Shape(std::vector<std::size_t>(dimensions)) {}
+
+Shape::Shape(std::vector<std::size_t> dimensions) : dimensions_(std::move(dimensions)) {
     (void)elements(); // Reject invalid products before any tensor allocation.
 }
 

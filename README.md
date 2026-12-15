@@ -4,7 +4,32 @@ A C++17 CPU library for building neural network workloads. It provides owned flo
 checked indexing and [CPU operators](docs/operators.md) for arithmetic, matrix
 multiplication and ReLU. The [graph executor](docs/graph.md) runs reusable
 computations with new input tensors. The [CNN backend](docs/cnn.md) supports convolution,
-max pooling, flattening and fully connected layers. Python bindings are planned.
+max pooling, flattening and fully connected layers. The optional Python package exposes all ten operators and graph execution.
+
+## Python quick start
+
+Use Python 3.11+ in a virtual environment with a C++17 toolchain, CMake
+3.24+ and Ninja available. From the repository root run:
+
+```sh
+python -m pip install ".[test]"
+python -m pytest -q tests/python
+python examples/mlp_inference.py
+python examples/cnn_inference.py
+```
+
+```python
+import numpy as np
+import neural_compute_engine as nce
+
+x = nce.Tensor(np.ones((1, 3), dtype=np.float32))
+w = nce.Tensor(np.ones((2, 3), dtype=np.float32))
+b = nce.Tensor(np.zeros(2, dtype=np.float32))
+print(nce.relu(nce.linear(x, w, b)).numpy())  # [[3. 3.]]
+```
+
+See the [Python guide](docs/python.md) for Windows setup, memory ownership
+and graph execution. The examples use synthetic weights.
 
 ## Build and test
 
