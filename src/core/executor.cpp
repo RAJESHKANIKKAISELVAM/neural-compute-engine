@@ -22,6 +22,15 @@ Tensor evaluate(const detail::Node& node, const std::vector<const Tensor*>& valu
         return scale(x, node.factor);
     case Op::Relu:
         return relu(x);
+    case Op::Conv2d:
+        return conv2d(x, *values[node.inputs[1]], *values[node.inputs[2]], node.stride,
+                      node.padding);
+    case Op::MaxPool2d:
+        return max_pool2d(x, node.kernel, node.stride, node.padding);
+    case Op::Flatten:
+        return flatten(x);
+    case Op::Linear:
+        return linear(x, *values[node.inputs[1]], *values[node.inputs[2]]);
     default:
         throw std::logic_error("Expected a computation node");
     }

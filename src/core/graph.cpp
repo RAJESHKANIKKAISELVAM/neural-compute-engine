@@ -42,4 +42,26 @@ NodeId Graph::matmul(NodeId a, NodeId b) {
 
 NodeId Graph::relu(NodeId x) { return append({Op::Relu, {index(x)}}); }
 
+NodeId Graph::conv2d(NodeId x, NodeId weights, NodeId bias, std::size_t stride,
+                     std::size_t padding) {
+    detail::Node node{Op::Conv2d, {index(x), index(weights), index(bias)}};
+    node.stride = stride;
+    node.padding = padding;
+    return append(std::move(node));
+}
+
+NodeId Graph::max_pool2d(NodeId x, std::size_t kernel, std::size_t stride, std::size_t padding) {
+    detail::Node node{Op::MaxPool2d, {index(x)}};
+    node.kernel = kernel;
+    node.stride = stride;
+    node.padding = padding;
+    return append(std::move(node));
+}
+
+NodeId Graph::flatten(NodeId x) { return append({Op::Flatten, {index(x)}}); }
+
+NodeId Graph::linear(NodeId x, NodeId weights, NodeId bias) {
+    return append({Op::Linear, {index(x), index(weights), index(bias)}});
+}
+
 } // namespace nce

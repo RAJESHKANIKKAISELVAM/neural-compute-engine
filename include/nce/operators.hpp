@@ -14,4 +14,11 @@ Tensor relu(const Tensor& input);
 // Rank-two matrices only: [m, k] times [k, n] produces [m, n].
 Tensor matmul(const Tensor& a, const Tensor& b);
 
+Tensor conv2d(const Tensor& x, const Tensor& weights, const Tensor& bias,
+              std::size_t stride = 1, std::size_t padding = 0);
+Tensor max_pool2d(const Tensor& x, std::size_t kernel = 2, std::size_t stride = 2,
+                  std::size_t padding = 0);
+Tensor flatten(const Tensor& x);
+Tensor linear(const Tensor& x, const Tensor& weights, const Tensor& bias);
+
 } // namespace nce

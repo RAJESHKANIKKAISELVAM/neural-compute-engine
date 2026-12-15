@@ -20,6 +20,13 @@ class Graph {
     NodeId matmul(NodeId a, NodeId b);
     NodeId relu(NodeId x);
 
+    NodeId conv2d(NodeId x, NodeId weights, NodeId bias, std::size_t stride = 1,
+                  std::size_t padding = 0);
+    NodeId max_pool2d(NodeId x, std::size_t kernel = 2, std::size_t stride = 2,
+                      std::size_t padding = 0);
+    NodeId flatten(NodeId x);
+    NodeId linear(NodeId x, NodeId weights, NodeId bias);
+
   private:
     friend class Executor;
     std::shared_ptr<const NodeId::Owner> owner_ = std::make_shared<NodeId::Owner>();
