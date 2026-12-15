@@ -6,6 +6,14 @@ multiplication and ReLU. The [graph executor](docs/graph.md) runs reusable
 computations with new input tensors. The [CNN backend](docs/cnn.md) supports convolution,
 max pooling, flattening and fully connected layers. The optional Python package exposes all ten operators and graph execution.
 
+## MNIST classifiers
+
+Train an MLP or CNN with NumPy, then evaluate the saved weights through
+the native graph executor. In one three-epoch run on the 10,000-image
+MNIST test set, the MLP reached 94.10% accuracy and the CNN reached 94.72%.
+See the [training guide](docs/training.md) for the split, configuration,
+commands and NumPy parity checks.
+
 ## Python quick start
 
 Use Python 3.11+ in a virtual environment with a C++17 toolchain, CMake

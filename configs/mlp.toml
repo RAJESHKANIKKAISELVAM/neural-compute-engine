@@ -1,0 +1,5 @@
+seed = 42
+width = 64
+epochs = 3
+batch_size = 128
+rate = 0.1
