@@ -2,7 +2,8 @@
 
 A C++17 CPU library for building neural network workloads. It provides owned float32 tensors,
 checked indexing and [CPU operators](docs/operators.md) for arithmetic, matrix
-multiplication and ReLU. Graph execution and Python bindings are planned.
+multiplication and ReLU. The [graph executor](docs/graph.md) runs reusable
+computations with new input tensors. Python bindings are planned.
 
 ## Build and test
 

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(neural_compute_engine VERSION 0.1.0 LANGUAGES CXX)
 
-add_library(nce STATIC src/core/shape.cpp src/core/tensor.cpp
+add_library(nce STATIC src/core/shape.cpp src/core/tensor.cpp src/core/graph.cpp src/core/executor.cpp
     src/operators/arithmetic.cpp src/operators/matmul.cpp src/operators/activation.cpp)
 target_include_directories(nce PUBLIC include)
 target_compile_features(nce PUBLIC cxx_std_17)
@@ -25,7 +25,7 @@ if(BUILD_TESTING)
             URL_HASH SHA256=8ad598c73ad796e0d8280b082cebd82a630d73e73cd3c70057938a6501bba5d7)
         FetchContent_MakeAvailable(googletest)
     endif()
-    add_executable(nce_tests tests/cpp/test_tensor.cpp
+    add_executable(nce_tests tests/cpp/test_tensor.cpp tests/cpp/test_graph.cpp
         tests/cpp/test_arithmetic.cpp tests/cpp/test_matmul.cpp tests/cpp/test_activation.cpp)
     target_link_libraries(nce_tests PRIVATE nce GTest::gtest_main)
     include(GoogleTest)
