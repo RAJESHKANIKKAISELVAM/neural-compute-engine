@@ -1,8 +1,8 @@
 # Neural Compute Engine
 
-A C++17 CPU library for building neural network workloads. The first milestone
-provides owned float32 tensors and checked row-major indexing. Graph execution,
-inference kernels and Python bindings are planned.
+A C++17 CPU library for building neural network workloads. It provides owned float32 tensors,
+checked indexing and [CPU operators](docs/operators.md) for arithmetic, matrix
+multiplication and ReLU. Graph execution and Python bindings are planned.
 
 ## Build and test
 
