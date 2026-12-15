@@ -1,0 +1,53 @@
+# Neural Compute Engine
+
+A C++17 CPU library for building neural network workloads. The first milestone
+provides owned float32 tensors and checked row-major indexing. Graph execution,
+inference kernels and Python bindings are planned.
+
+## Build and test
+
+Use CMake 3.24+, Ninja and a C++17 compiler on your PATH. The test build
+uses an installed GoogleTest 1.14+ package or downloads a checksum-verified
+1.14.0 archive on first configuration.
+
+```sh
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug
+```
+
+On Windows with MSYS2 UCRT64, run the following in PowerShell from the
+repository root before configuring if you need local build tools. Skip the
+first command when the tools are already installed in `build/tools`.
+
+```powershell
+python -m pip install --target build/tools cmake==3.31.6 ninja==1.11.1.4
+$env:Path = "$pwd\build\tools\cmake\data\bin;$pwd\build\tools\bin;C:\msys64\ucrt64\bin;$env:Path"
+```
+
+Use `release` in all three commands for an optimized build. For an offline
+library-only build, run `cmake -S . -B build/core -DBUILD_TESTING=OFF`
+followed by `cmake --build build/core`.
+
+## Use a tensor
+
+Link your CMake executable to `nce` with `target_link_libraries`.
+
+```cpp
+#include "nce/tensor.hpp"
+
+int main() {
+    nce::Tensor image(nce::Shape{1, 28, 28});
+    image.at({0, 4, 7}) = 1.0f;
+    return image.data()[119] == 1.0f ? 0 : 1;
+}
+```
+
+The example stores one channel of 28 × 28 pixels in 3,136 bytes of element
+storage. See [architecture](docs/architecture.md) for ownership and indexing.
+
+## Origins
+
+This independent implementation builds on concepts studied in university
+coursework on numerical computing and neural networks. It includes no course
+source, grading scripts, datasets or trained weights.

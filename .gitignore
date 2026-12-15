@@ -1,0 +1,10 @@
+/build/
+/CMakeUserPresets.json
+/.cache/
+/.vs/
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.pdb
