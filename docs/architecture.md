@@ -1,7 +1,44 @@
-# Tensor architecture
+# Engine architecture
+
+The native library owns graph execution and numerical kernels. Python
+provides training and optional bindings. Both front ends construct the
+same [graph API](graph.md). The standalone example consumes a [fixed
+binary export](deployment.md).
+
+```mermaid
+flowchart TD
+    P[Python application] --> B[pybind11 array copy]
+    B --> T[Owned float32 tensor]
+    N[Native application] --> T
+    T --> E[Executor feeds]
+    G[Graph nodes and constants] --> E
+    E --> R[Count reachable uses]
+    R --> O[Evaluate in insertion order]
+    O --> K[CPU kernels]
+    K --> S[Release consumed intermediates]
+    S --> O
+    S --> Y[Owned result]
+```
+
+## CNN data flow
+
+```mermaid
+flowchart LR
+    X["Input N × 1 × 28 × 28"] --> C["Conv 5×5 stride 2"]
+    C --> A["ReLU N × 8 × 12 × 12"]
+    A --> M["Max pool N × 8 × 6 × 6"]
+    M --> F["Flatten N × 288"]
+    F --> L["Linear N × 10"]
+```
+
+For one image the convolution and activation buffers overlap for 9 KiB.
+The graph retains the weights between calls. The executor allocates new
+work buffers per invocation. See [memory accounting](benchmarking.md).
+
+## Tensor architecture
 
 The static `nce` library depends only on the C++ standard library. Shape
-arithmetic is separate from storage so future operators can validate output
+arithmetic is separate from storage so operators can validate output
 shapes before allocating memory.
 
 ## Shape and indexing

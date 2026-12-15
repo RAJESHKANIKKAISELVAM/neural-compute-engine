@@ -19,3 +19,15 @@ __pycache__/
 /data/
 /artifacts/
 *.npz
+*.nce
+*.raw
+*.whl
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+/.idea/
+/.vscode/

@@ -1,96 +1,103 @@
 # Neural Compute Engine
 
-A C++17 CPU library for building neural network workloads. It provides owned float32 tensors,
-checked indexing and [CPU operators](docs/operators.md) for arithmetic, matrix
-multiplication and ReLU. The [graph executor](docs/graph.md) runs reusable
-computations with new input tensors. The [CNN backend](docs/cnn.md) supports convolution,
-max pooling, flattening and fully connected layers. The optional Python package exposes all ten operators and graph execution.
+A C++17 CPU inference engine with a NumPy training pipeline. Train a digit
+classifier in Python, export its weights, and run the CNN in a native
+executable without a Python interpreter.
 
-## MNIST classifiers
+[Native quick start](#run-the-native-example) · [Training](docs/training.md) · [Architecture](docs/architecture.md) · [Benchmarks](benchmarks/results.md)
 
-Train an MLP or CNN with NumPy, then evaluate the saved weights through
-the native graph executor. In one three-epoch run on the 10,000-image
-MNIST test set, the MLP reached 94.10% accuracy and the CNN reached 94.72%.
-See the [training guide](docs/training.md) for the split, configuration,
-commands and NumPy parity checks.
+## What fits in 12 KiB of weights?
 
-## CPU benchmarks
+The CNN reached **94.72% accuracy** on 10,000 MNIST test images with 3,098
+float32 parameters. Compared with the MLP, it used 93.9% fewer parameters
+but needed more temporary tensor storage. Their median CPU latencies were
+within 0.4 µs in this run.
 
-On an Intel Core i7-13645HX with batch size one, median native inference
-took 19.9 µs for the MLP and 20.3 µs for the CNN. The CNN used 12.10 KiB
-of float32 parameters compared with 198.79 KiB for the MLP. These figures
-cover a repeated in-memory image on Windows. See the [full results](benchmarks/results.md)
-and [reproduction steps](benchmarks/README.md).
+| Model | Test accuracy | Parameters | Parameter storage | Peak intermediate estimate | Median | P99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| MLP | 94.10% | 50,890 | 198.79 KiB | 3.31 KiB | 19.90 µs | 22.70 µs |
+| CNN | 94.72% | 3,098 | 12.10 KiB | 9.00 KiB | 20.30 µs | 23.20 µs |
 
-## Python quick start
+Accuracy comes from the full test split. Latency covers a single repeated
+in-memory image on an Intel Core i7-13645HX running Windows 11, GCC 16.2
+Release, 100 warm-ups and 2,000 timed calls. Native inference beat the
+NumPy reference on the CNN. NumPy was faster on the MLP. See the
+[measurement boundaries](docs/benchmarking.md) and [reproduction steps](benchmarks/README.md).
+ARM hardware and power consumption have not been tested.
 
-Use Python 3.11+ in a virtual environment with a C++17 toolchain, CMake
-3.24+ and Ninja available. From the repository root run:
+## Run the native example
+
+With CMake 3.24+, Ninja and a C++17 compiler on PATH, run from the repository root.
+
+```sh
+cmake -S . -B build/deploy -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DNCE_BUILD_EXAMPLES=ON
+cmake --build build/deploy
+./build/deploy/nce_infer
+```
+
+The synthetic check prints `Synthetic score = 5`. On Windows run
+`.\build\deploy\nce_infer.exe`. The [deployment guide](docs/deployment.md)
+covers trained weights, raw image input and runtime dependencies.
+
+## How the engine works
+
+```mermaid
+flowchart LR
+    A[NumPy training] --> B[NPZ checkpoint]
+    B --> C[Python graph via pybind11]
+    B --> D[Binary CNN export]
+    D --> E[Native C++ executable]
+    C --> F[C++ graph executor]
+    E --> F
+    F --> G[Float32 CPU operators]
+    G --> H[Class scores]
+```
+
+The [executor](docs/graph.md) walks only the dependencies needed for the
+requested output. It evaluates shared operations once and releases
+temporary tensors after their final use. The [arithmetic](docs/operators.md)
+and [CNN kernels](docs/cnn.md) use contiguous row-major storage and the
+C++ standard library. The current implementation is single-threaded and
+uses dynamic allocation.
+
+## Train and evaluate
+
+Use Python 3.11+ in a virtual environment. See [Windows setup and Python API](docs/python.md).
+Training downloads MNIST on first use and verifies the archive checksum.
 
 ```sh
 python -m pip install ".[test]"
-python -m pytest -q tests/python
-python examples/mlp_inference.py
-python examples/cnn_inference.py
+python scripts/prepare_dataset.py
+python scripts/train_mlp.py
+python scripts/train_cnn.py
+python scripts/evaluate.py --model mlp
+python scripts/evaluate.py --model cnn
+python scripts/export_cnn.py --index 0
+./build/deploy/nce_infer artifacts/cnn.nce artifacts/image.raw
 ```
 
-```python
-import numpy as np
-import neural_compute_engine as nce
+The evaluators compare native logits against NumPy on every test batch.
+The [training guide](docs/training.md) documents data splits, configuration
+and generated files. For a dataset-free demo, run
+`python examples/cnn_inference.py` after installing the package.
 
-x = nce.Tensor(np.ones((1, 3), dtype=np.float32))
-w = nce.Tensor(np.ones((2, 3), dtype=np.float32))
-b = nce.Tensor(np.zeros(2, dtype=np.float32))
-print(nce.relu(nce.linear(x, w, b)).numpy())  # [[3. 3.]]
-```
-
-See the [Python guide](docs/python.md) for Windows setup, memory ownership
-and graph execution. The examples use synthetic weights.
-
-## Build and test
-
-Use CMake 3.24+, Ninja and a C++17 compiler on your PATH. The test build
-uses an installed GoogleTest 1.14+ package or downloads a checksum-verified
-1.14.0 archive on first configuration.
+## Verify the build
 
 ```sh
-cmake --preset debug
+cmake --preset debug -DNCE_BUILD_EXAMPLES=ON
 cmake --build --preset debug
 ctest --preset debug
+python -m pytest -q tests/python
 ```
 
-On Windows with MSYS2 UCRT64, run the following in PowerShell from the
-repository root before configuring if you need local build tools. Skip the
-first command when the tools are already installed in `build/tools`.
+Use `release` in all three native commands for optimized tests. The test
+build finds GoogleTest 1.14+ or downloads a checksum-verified archive.
+Tests cover shape and allocation errors, graph execution, gradient checks,
+checkpoint reloads and numerical parity.
 
-```powershell
-python -m pip install --target build/tools cmake==3.31.6 ninja==1.11.1.4
-$env:Path = "$pwd\build\tools\cmake\data\bin;$pwd\build\tools\bin;C:\msys64\ucrt64\bin;$env:Path"
-```
+## Project origins
 
-Use `release` in all three commands for an optimized build. For an offline
-library-only build, run `cmake -S . -B build/core -DBUILD_TESTING=OFF`
-followed by `cmake --build build/core`.
-
-## Use a tensor
-
-Link your CMake executable to `nce` with `target_link_libraries`.
-
-```cpp
-#include "nce/tensor.hpp"
-
-int main() {
-    nce::Tensor image(nce::Shape{1, 28, 28});
-    image.at({0, 4, 7}) = 1.0f;
-    return image.data()[119] == 1.0f ? 0 : 1;
-}
-```
-
-The example stores one channel of 28 × 28 pixels in 3,136 bytes of element
-storage. See [architecture](docs/architecture.md) for ownership and indexing.
-
-## Origins
-
-This independent implementation builds on concepts studied in university
-coursework on numerical computing and neural networks. It includes no course
-source, grading scripts, datasets or trained weights.
+This independent implementation grew out of university coursework in
+numerical computing and neural networks. No course source, grading scripts,
+datasets or trained weights are included. See [third-party notices](THIRD_PARTY_NOTICES.md).
+A project license has not yet been selected.
