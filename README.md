@@ -14,6 +14,14 @@ MNIST test set, the MLP reached 94.10% accuracy and the CNN reached 94.72%.
 See the [training guide](docs/training.md) for the split, configuration,
 commands and NumPy parity checks.
 
+## CPU benchmarks
+
+On an Intel Core i7-13645HX with batch size one, median native inference
+took 19.9 µs for the MLP and 20.3 µs for the CNN. The CNN used 12.10 KiB
+of float32 parameters compared with 198.79 KiB for the MLP. These figures
+cover a repeated in-memory image on Windows. See the [full results](benchmarks/results.md)
+and [reproduction steps](benchmarks/README.md).
+
 ## Python quick start
 
 Use Python 3.11+ in a virtual environment with a C++17 toolchain, CMake
